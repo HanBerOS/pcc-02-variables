@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第 2 章 · 变量和简单数据类型 · 逐步讲解与练习</title>
+<style>
+  :root{
+    --ink:#141518;
+    --ink2:#4b5158;
+    --ink3:#8d949d;
+    --line:#e2e5e9;
+    --bg:#f4f5f7;
+    --paper:#fff;
+    --accent:#d2461f;
+    --accent-soft:#fdf0ea;
+    --ok:#14713c;
+    --bad:#c0392b;
+    --code:#f6f7f9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg);color:var(--ink);font-size:15px;
+    font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.75;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  input{font:inherit;color:inherit;}
+  code,pre,.mono{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;}
+
+  /* 顶栏 */
+  .top{
+    position:sticky;top:0;z-index:30;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;}
+  .brand{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+  .brand span{color:var(--accent);}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--ink3);letter-spacing:.4px;}
+  .top-right{margin-left:auto;display:flex;gap:6px;align-items:center;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:6px 11px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;font-size:13px;color:var(--ink2);white-space:nowrap;
+  }
+  .pill:hover{border-color:#ccd1d7;color:var(--ink);}
+  .pill b{color:var(--accent);font-weight:600;}
+  .prog{font-size:12px;color:var(--ink3);white-space:nowrap;}
+
+  /* 布局 */
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 60px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;}
+  @media (max-width:900px){ .wrap{grid-template-columns:1fr;} }
+
+  .side{padding-top:18px;font-size:13px;}
+  .side-lbl{font-size:11px;color:var(--ink3);letter-spacing:.6px;padding:2px 8px 6px;}
+  .nav-btn{
+    display:flex;align-items:center;gap:8px;width:100%;
+    padding:9px 10px;border-radius:9px;text-align:left;color:var(--ink2);line-height:1.4;
+  }
+  .nav-btn:hover{background:#eceff2;color:var(--ink);}
+  .nav-btn.on{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05);color:var(--ink);font-weight:600;}
+  .nav-btn .idx{min-width:19px;height:18px;flex:none;display:grid;place-items:center;padding:0 5px;border-radius:9px;background:#e8ebee;color:var(--ink3);font-size:10.5px;letter-spacing:.2px;}
+  .nav-btn.on .idx{background:var(--accent);color:#fff;}
+  .nav-btn .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#ccd2d8;}
+  .nav-btn .dot.g{background:var(--ok);}
+  .nav-btn .dot.y{background:#d99104;}
+  .nav-group{margin-bottom:14px;}
+  @media (max-width:900px){
+    .side{display:none;}
+    .side.open{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;}
+  }
+
+  .main{padding-top:18px;min-width:0;}
+  .paper{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 8px 26px rgba(20,25,35,.05);
+    padding:26px 30px 34px;
+  }
+  @media (max-width:900px){ .paper{padding:18px 16px 24px;} }
+
+  /* 正文 */
+  .kicker{font-size:11.5px;letter-spacing:1.2px;color:var(--accent);font-weight:600;margin-bottom:4px;}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:.3px;}
+  .sub{font-size:12.5px;color:var(--ink3);margin:0 0 20px;}
+
+  h2{font-size:15.5px;margin:26px 0 8px;display:flex;align-items:center;gap:8px;}
+  h2::before{content:"";width:3px;height:14px;background:var(--accent);border-radius:2px;}
+  h3{font-size:14px;margin:16px 0 4px;color:var(--ink);}
+  p{margin:6px 0;}
+  ul{margin:6px 0 6px 1.1em;padding:0;}
+  li{margin:3px 0;}
+  .note{color:var(--ink2);font-size:14px;}
+  .tip{
+    background:var(--accent-soft);border-left:2px solid #e8a78f;
+    padding:8px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:#7a4630;margin:10px 0;
+  }
+  pre{
+    background:var(--code);border:1px solid #e7eaee;border-radius:9px;
+    padding:12px 14px;margin:8px 0;overflow-x:auto;font-size:13px;line-height:1.6;
+  }
+  pre b{color:var(--accent);font-weight:500;}
+  code{background:var(--code);border-radius:4px;padding:1px 5px;font-size:.92em;}
+  .out{color:var(--ink3);}
+
+  /* 例题 */
+  .ex{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;}
+  .ex-h{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px;margin-bottom:2px;}
+  .ex-q{font-size:14px;margin:2px 0 8px;}
+  .ex-a{font-size:13.5px;color:var(--ink2);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;}
+  .ex-a b{color:var(--ink);}
+
+  /* 练习 */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;font-size:13.5px;color:var(--ink2);
+  }
+  .btn:hover{border-color:#ccd1d7;color:var(--ink);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .btn.primary:hover{opacity:.9;color:#fff;}
+  .btn.ghost{border-color:transparent;background:#f3f5f7;}
+  .spacer{flex:1;}
+
+  .score{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13.5px;align-items:center;gap:12px;flex-wrap:wrap;}
+  .score.show{display:flex;}
+  .score.good{background:#eef7f1;border:1px solid #cfe7d8;color:var(--ok);}
+  .score.mid{background:#fdf6e8;border:1px solid #f0dfb8;color:#8a5a00;}
+  .score.bad{background:#fdeeec;border:1px solid #f2cfc9;color:var(--bad);}
+  .score .big{font-size:19px;font-weight:700;}
+  .score .s2{color:var(--ink2);}
+
+  .qlist{counter-reset:q;margin-top:8px;}
+  .q{
+    counter-increment:q;position:relative;
+    padding:14px 2px 12px 2.2em;text-indent:-2.2em;
+    border-bottom:1px dashed #eceff2;font-size:14.5px;
+  }
+  .q:last-child{border-bottom:none;}
+  .q .no{font-weight:600;color:var(--ink);}
+  .q .no::after{content:".";color:var(--ink3);}
+  .q .tag{
+    text-indent:0;display:inline-block;font-size:10.5px;color:#9a7b52;
+    background:#faf4e9;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px;
+    font-family:-apple-system,"PingFang SC",sans-serif;
+  }
+  .q .stem{text-indent:0;display:inline;}
+  .opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;text-indent:0;}
+  .opts.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  @media (max-width:700px){ .opts.two{grid-template-columns:1fr;} }
+  .opt{
+    display:flex;gap:9px;align-items:flex-start;
+    padding:8px 11px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;text-align:left;font-size:14px;line-height:1.6;color:var(--ink2);
+  }
+  .opt:hover{border-color:#ccd1d7;color:var(--ink);background:#fcfdfd;}
+  .opt .k{
+    width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #cfd5db;
+    display:grid;place-items:center;font-size:11px;color:var(--ink3);margin-top:2px;
+  }
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);}
+  .opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .opt.ok{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+  .opt.ok .k{background:#1b7a41;border-color:#1b7a41;color:#fff;}
+  .opt.bad{border-color:#efcbc4;background:#fdf0ee;color:#9c2f20;}
+  .opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff;}
+
+  .blank{
+    display:inline-block;border:none;border-bottom:1.4px solid #6a727c;
+    background:transparent;text-align:center;padding:0 .12em;margin:0 .1em;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.95em;
+    line-height:1.7;border-radius:0;outline:none;color:var(--ink);
+  }
+  .blank:focus{border-bottom-color:var(--accent);background:#fdfbfa;}
+  .blank.ok{border-bottom-color:var(--ok);color:var(--ok);}
+  .blank.bad{border-bottom-color:var(--bad);color:var(--bad);}
+
+  .expl{
+    text-indent:0;display:none;margin:8px 0 0;
+    font-size:13px;color:var(--ink2);background:#f7f8fa;border-radius:8px;padding:9px 12px;
+  }
+  .expl.show{display:block;}
+  .expl b{color:var(--accent);}
+  .verdict{font-size:12px;margin-left:6px;}
+  .verdict.ok{color:var(--ok);}
+  .verdict.bad{color:var(--bad);}
+
+  /* 编程题 */
+  .task{background:#fbfbfc;border:1px dashed #dcdfe4;border-radius:10px;padding:10px 12px;margin:8px 0 0;text-indent:0;}
+  .task .ask{font-size:13.5px;}
+  .task .ref{display:none;margin-top:8px;}
+  .task .ref.show{display:block;}
+  .selfcheck{display:flex;gap:8px;margin-top:8px;text-indent:0;}
+  .selfcheck button{font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);color:var(--ink2);}
+  .selfcheck button.on{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+
+  .empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.9;}
+  .empty h3{color:var(--ink);font-size:16px;margin:0 0 6px;}
+
+  .wb{padding:12px 0;border-bottom:1px dashed #eceff2;font-size:14px;}
+  .wb .meta{font-size:11.5px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+  .wb .meta .n{color:var(--bad);}
+  .wb .acts{display:flex;gap:8px;margin-top:6px;}
+  .mini{border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;color:var(--ink2);}
+  .mini:hover{border-color:#ccd1d7;color:var(--ink);}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+    background:#1b1d21;color:#fff;font-size:13px;padding:10px 16px;border-radius:9px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:900px){
+    .top-in{flex-wrap:wrap;gap:8px;padding:8px 12px;}
+    .brand small{display:none;}
+    .top-right{order:2;margin-left:auto;}
+    .paper{padding:16px 14px 22px;}
+    h1{font-size:19px;}
+    .q{font-size:13.8px;}
+    .mbar{
+      position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.95);border-top:1px solid var(--line);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    }
+    .mbar .btn{flex:1;justify-content:center;padding:11px 12px;}
+    body{padding-bottom:64px;}
+    .toast{bottom:78px;}
+  }
+  .mbar{display:none;}
+
+  .foot{max-width:1120px;margin:0 auto;padding:0 16px 28px;font-size:12px;color:var(--ink3);}
+  .foot a{color:var(--ink2);text-decoration:none;border-bottom:1px solid #d8dde2;}
+
+
+  .step-lbl{font-size:11px;letter-spacing:.8px;color:var(--ink3);margin:10px 0 3px;}
+  ol.steps{margin:4px 0 4px 1.3em;padding:0;font-size:13.5px;color:var(--ink2);}
+  ol.steps li{margin:4px 0;}
+  ol.steps b{color:var(--ink);}
+  pre.outpre{background:#fbfbf7;border-color:#e6e8d9;color:#3f4a2c;}
+  .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .pages .pg{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc;}
+  .pages img{width:100%;height:170px;object-fit:cover;object-position:center;display:block;}
+  .pg-note{grid-column:1/-1;font-size:12px;color:var(--ink3);}
+  .chap-desc{font-size:13px;color:var(--ink2);background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;}
+
+  @media print{
+    @page{size:A4;margin:14mm;}
+    body{background:#fff;}
+    .top,.side,.bar,.score,.mbar,.toast,.expl,.verdict,.selfcheck{display:none !important;}
+    .wrap{display:block;padding:0;max-width:none;}
+    .main{padding:0;}
+    .paper{border:none;box-shadow:none;padding:0;}
+    .q{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">Python <span>第 2 章</span><small>按教材课时 · 讲解 / 逐步例题 / 练习</small></div>
+    <div class="prog" id="prog"></div>
+    <div class="top-right">
+      <button class="pill" id="btnMenu" style="display:none">目录</button>
+      <button class="pill" id="btnWrong">错题本 <b id="wcount">0</b></button>
+      <button class="pill" id="btnExport">导出记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="foot">配套练习：<a href="https://hanberos.github.io/B/" target="_blank" rel="noopener">化学 · 物理 练习册</a>　·　本页进度只保存在这台设备上</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COURSE = {
+ "units": [
+  {
+   "name": "第 2 章 · 变量和简单数据类型",
+   "lessons": [
+    {
+     "id": "ch02-2_1",
+     "idx": 1,
+     "no": "2.1",
+     "title": "运行 hello_world.py（变量登场）",
+     "sub": "教材 2.1 · 从一句 print 到“变量 + print”",
+     "points": [
+      {
+       "h": "1. 教材的改造",
+       "p": [
+        "在 hello_world.py 里加一行 <code>message = \"Hello Python world!\"</code>，再把 print 改成 <code>print(message)</code>。",
+        "运行结果还是 Hello Python world!——一句话被存进变量，再打印出来。"
+       ],
+       "code": "message = \"Hello Python world!\"\nprint(message)"
+      },
+      {
+       "h": "2. 变量就是给值贴标签",
+       "p": [
+        "<code>message</code> 是名字（变量名），不加引号；<code>\"Hello Python world!\"</code> 是值（字符串），加引号。",
+        "<code>print(message)</code> 打印的是值；<code>print(\"message\")</code> 打印的是 <b>message 这个词</b>。"
+       ]
+      },
+      {
+       "h": "3. 为什么要用变量",
+       "p": [
+        "一句话在程序里出现五次，改内容时只改变量一次，五处输出全变。变量是“改一处、处处生效”的工具。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "把 hello_world.py 改成变量版，并解释每一行。",
+       "code": "message = \"Hello Python world!\"\nprint(message)",
+       "a": "<b>第 1 行：</b>把字符串赋给变量 message（等号是赋值，不是相等）。<br><b>第 2 行：</b>把 message 保存的值打印出来。<br>输出：<code>Hello Python world!</code>",
+       "steps": [
+        [
+         "赋值",
+         "message = \"Hello Python world!\"，把值贴到名字上。"
+        ],
+        [
+         "打印",
+         "print(message) 取变量的值，输出不变。"
+        ],
+        [
+         "理解",
+         "等号是赋值不是相等；变量让内容只写一次。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "print(message) 和 print(\"message\") 差在哪？",
+       "code": "message = \"Hello Python world!\"\nprint(message)      # Hello Python world!\nprint(\"message\")    # message",
+       "a": "加引号就是一段普通文字，原样打印；不加引号才是去取变量的值。这一组对比是本章最容易被考到的点。",
+       "steps": [
+        [
+         "不加引号",
+         "print(message) 取变量保存的值，输出 Hello Python world!。"
+        ],
+        [
+         "加引号",
+         "print(\"message\") 打印的是 message 这个词。"
+        ],
+        [
+         "判断标准",
+         "有引号就是字面量，没引号就要去查这个名字指向什么。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "fill",
+       "q": "执行 message = \"Hello\"; print(message)，输出：{}",
+       "a": [
+        "Hello"
+       ],
+       "ex": "print 打印的是变量指向的值，不是变量名。"
+      },
+      {
+       "t": "single",
+       "stem": "print(\"message\") 会输出什么？",
+       "opts": [
+        "屏幕上出现 message 这个词",
+        "message 变量保存的值",
+        "空行",
+        "报 NameError"
+       ],
+       "a": 0,
+       "ex": "引号把 message 变成了字符串字面量，跟变量没有任何关系。"
+      },
+      {
+       "t": "fill",
+       "q": "message = \"Hello Python world!\" 这一行里，等号左边是{}，右边是{}。",
+       "a": [
+        "变量名",
+        "值"
+       ],
+       "ex": "左边是名字，右边是要存进去的内容。"
+      },
+      {
+       "t": "fill",
+       "q": "print(message) 输出的是 message 这个变量保存的{}。",
+       "a": [
+        "值|内容"
+       ],
+       "ex": "print 拿到的是变量指向的值，不是名字。"
+      },
+      {
+       "t": "code",
+       "q": "把 hello_world.py 改成变量版：message = \"Hello Python world!\"，再 print(message)。",
+       "ref": "message = \"Hello Python world!\"\nprint(message)",
+       "note": "改完运行，输出应与原来完全一致——说明变量把值原样带过去了。"
+      },
+      {
+       "t": "single",
+       "stem": "同一句话要在程序里出现五次，希望以后只改一处，应该？",
+       "opts": [
+        "先把值存进变量，再 print 五次",
+        "直接老老实实写五遍",
+        "用注释把五句包起来",
+        "建五个 .py 文件"
+       ],
+       "a": 0,
+       "ex": "变量就是为了消除重复：改一次，五处输出一起变。"
+      },
+      {
+       "t": "judge",
+       "stem": "message = \"Hello\" 之后执行 print(\"message\")，屏幕上显示 Hello。",
+       "a": false,
+       "ex": "加了引号打印的是 message 这个词本身。要打印值必须写 print(message)。"
+      },
+      {
+       "t": "judge",
+       "stem": "变量名不加引号，字符串要加引号；这一点决定了 print 拿到的是值还是文字。",
+       "a": true,
+       "ex": "引号 = 字面量；不加引号 = 名字，Python 会去查这个名字绑定了什么。"
+      }
+     ],
+     "pages": [
+      9
+     ]
+    },
+    {
+     "id": "ch02-2_2",
+     "idx": 2,
+     "no": "2.2",
+     "title": "变量：命名、赋值、NameError",
+     "sub": "教材 2.2 · 名字怎么起、值怎么放进、错了怎么读",
+     "points": [
+      {
+       "h": "1. 命名三条规则",
+       "list": [
+        "只能由<b>字母、数字、下划线</b>组成，<b>不能以数字开头</b>：<code>message_1</code> 合法，<code>1_message</code> 非法。",
+        "<b>不能使用关键字和函数名</b>：<code>print</code>、<code>if</code>、<code>class</code> 都不能当变量名。",
+        "<b>区分大小写</b>：<code>name</code>、<code>Name</code>、<code>NAME</code> 是三个变量。",
+        "中文可以当变量名，但教材不推荐；也<b>不要用 l、O</b> 这种容易看错的单字母。",
+        "名字要<b>简短又有描述性</b>：<code>student_name</code> 比 <code>s</code> 好。"
+       ]
+      },
+      {
+       "h": "2. 赋值是“把右边给左边”",
+       "p": [
+        "<code>message = \"Hello\"</code>：先算右边，再把结果贴到左边的名字上。它不是数学里的“相等”。",
+        "重新赋值会覆盖旧值：<code>message = \"A\"</code> 之后 <code>message = \"B\"</code>，再打印就是 B。"
+       ],
+       "code": "message = \"Hello\"\nprint(message)   # Hello\nmessage = \"Goodbye\"\nprint(message)   # Goodbye"
+      },
+      {
+       "h": "3. NameError 怎么读",
+       "p": [
+        "报 <code>NameError: name 'mesage' is not defined</code>，只有两种原因：<b>名字拼错</b>，或<b>先用后赋值</b>。",
+        "traceback 会给行号和 <code>Did you mean</code> 建议，照着改最快。"
+       ]
+      },
+      {
+       "h": "4. 变量是标签，不是盒子",
+       "p": [
+        "同一个变量可以先指向字符串、再指向数字；Python 不要求声明类型。变量名只是“当前指向哪个值”的标签。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "判断这些名字哪些合法：message_1、1_message、class、student_name、my-name、Name。",
+       "a": "<b>合法：</b>message_1、student_name、Name。<br><b>非法：</b>1_message（数字开头）、class（关键字）、my-name（有连字符）。<br>另外 Name 和 name 是两个不同变量。",
+       "steps": [
+        [
+         "合法",
+         "message_1、student_name、Name：字母数字下划线，非数字开头。"
+        ],
+        [
+         "非法",
+         "1_message 数字开头；class 是关键字；my-name 含连字符。"
+        ],
+        [
+         "补充",
+         "Name 和 name 是两个变量，Python 区分大小写。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "这段代码为什么报错？",
+       "code": "print(message)\nmessage = \"Hello\"\n# NameError: name 'message' is not defined",
+       "a": "<b>先用后赋值。</b>Python 从上到下执行，第一行执行时 message 还不存在。把赋值挪到 print 前面即可。",
+       "steps": [
+        [
+         "执行顺序",
+         "Python 从上到下，第一行 print 时 message 还没创建。"
+        ],
+        [
+         "错误",
+         "NameError: name 'message' is not defined。"
+        ],
+        [
+         "修复",
+         "把赋值挪到 print 前面，先定义再使用。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "下列变量名，哪个完全合法？",
+       "opts": [
+        "1_message",
+        "greeting message",
+        "student_name",
+        "print"
+       ],
+       "a": 2,
+       "ex": "1_message 以数字开头；greeting message 含空格；print 是内置函数名不能占用。student_name 符合所有规则。"
+      },
+      {
+       "t": "single",
+       "stem": "变量名不能以什么开头？",
+       "opts": [
+        "下划线",
+        "字母",
+        "数字",
+        "中文"
+       ],
+       "a": 2,
+       "ex": "教材原话：变量名能以字母或下划线打头，但不能以数字打头。"
+      },
+      {
+       "t": "judge",
+       "stem": "在 Python 3 里，变量名可以用中文字符，但教材不推荐这么做。",
+       "a": true,
+       "ex": "教材脚注：Python 3 的变量名还支持其他 Unicode 字符（中文字符也行），但不推荐。"
+      },
+      {
+       "t": "single",
+       "stem": "为什么不能把变量命名为 print？",
+       "opts": [
+        "print 太长",
+        "print 是 Python 留作特殊用途的函数名",
+        "print 里没有元音",
+        "print 必须以大写开头"
+       ],
+       "a": 1,
+       "ex": "教材 2.2.1：不要将 Python 关键字和函数名用作变量名，因为 print 被 Python 留作特殊用途。"
+      },
+      {
+       "t": "single",
+       "stem": "出现 NameError，最可能的两个原因是？",
+       "opts": [
+        "没装 Python / 电脑太慢",
+        "变量没赋值就用 / 变量名拼错了",
+        "引号用了中文 / 文件没保存",
+        "缩进多了 / 括号少了"
+       ],
+       "a": 1,
+       "ex": "教材：名称错误通常意味着两种情况——使用前忘记赋值，或者输入变量名时拼写不正确。"
+      },
+      {
+       "t": "single",
+       "stem": "Python 中“变量”最准确的理解是？",
+       "opts": [
+        "装值的盒子",
+        "一个可以被赋值的标签，指向某个值",
+        "一段内存地址的编号",
+        "只能存数字的容器"
+       ],
+       "a": 1,
+       "ex": "教材 2.2.3 专门纠正了“盒子”这个说法：变量是标签，指向特定的值。"
+      },
+      {
+       "t": "judge",
+       "stem": "Python 的变量名区分大小写。",
+       "a": true,
+       "ex": "message、Message、MESSAGE 是三个不同变量，写错大小写一样报 NameError。"
+      },
+      {
+       "t": "judge",
+       "stem": "变量必须先声明类型（比如 int message）才能赋值。",
+       "a": false,
+       "ex": "Python 是动态类型，直接 message = \"Hello\" 就行，不需要声明类型。"
+      },
+      {
+       "t": "judge",
+       "stem": "为了让代码简洁，变量名越短越好，比如都用 a、b、c。",
+       "a": false,
+       "ex": "教材要求简短<b>且具有描述性</b>。name 比 n 好，student_name 比 s_n 好。"
+      },
+      {
+       "t": "judge",
+       "stem": "用 l 和 O 做变量名是个好主意，因为写得快。",
+       "a": false,
+       "ex": "教材明确提醒慎用小写 l 和大写 O，它们容易和数字 1、0 混淆。"
+      },
+      {
+       "t": "single",
+       "stem": "变量 message_1 合法吗？",
+       "opts": [
+        "合法，字母加下划线加数字",
+        "不合法，含数字",
+        "不合法，含下划线",
+        "不合法，太长"
+       ],
+       "a": 0,
+       "ex": "数字不能开头，但可以出现在中间或结尾。message_1 完全合法。"
+      },
+      {
+       "t": "single",
+       "stem": "下列哪个会直接导致语法错误？",
+       "opts": [
+        "greeting_message",
+        "message_1",
+        "greeting message",
+        "Message"
+       ],
+       "a": 2,
+       "ex": "变量名不能包含空格，greeting message 会被理解成两个词。"
+      },
+      {
+       "t": "fill",
+       "q": "执行下面两行后，屏幕上一共输出 {} 行。\nmessage = \"A\"\nmessage = \"B\"\nprint(message)",
+       "a": [
+        "1|一"
+       ],
+       "ex": "变量被重新赋值，只保留最新值，所以只打印 B 一行。"
+      },
+      {
+       "t": "fill",
+       "q": "变量名由字母、数字和{}组成。",
+       "a": [
+        "下划线|_"
+       ],
+       "ex": "教材三条硬规则的第一条。"
+      },
+      {
+       "t": "fill",
+       "q": "赋值用的符号是：{}（不是数学里的等于）。",
+       "a": [
+        "="
+       ],
+       "ex": "= 是赋值，把右边的值贴到左边的标签上；判断相等要用 =="
+      },
+      {
+       "t": "fill",
+       "q": "traceback 里 “Did you mean: 'message'?” 是 Python 在{}你可能想用的变量名。",
+       "a": [
+        "猜测|提示|猜"
+       ],
+       "ex": "解释器发现有个名字很像，就顺便提示你，这是近几年版本新增的贴心功能。"
+      },
+      {
+       "t": "fill",
+       "q": "变量名应既简短又具有{}。",
+       "a": [
+        "描述性|描述"
+       ],
+       "ex": "教材原话：变量名应既简短又具有描述性。"
+      }
+     ],
+     "pages": [
+      39
+     ]
+    },
+    {
+     "id": "ch02-2_3",
+     "idx": 3,
+     "no": "2.3",
+     "title": "字符串（一）：引号、大小写、f 字符串",
+     "sub": "教材 2.3 · 字符串怎么表示、怎么改大小写、怎么拼",
+     "points": [
+      {
+       "h": "1. 引号：单双都行，前后要配对",
+       "p": [
+        "<code>\"Hello\"</code> 和 <code>'Hello'</code> 完全等价，Python 不挑。",
+        "好处是嵌套：字符串里有撇号时用双引号包，有双引号时用单引号包。"
+       ]
+      },
+      {
+       "h": "2. 三个改大小写的方法",
+       "list": [
+        "<code>title()</code>：每个单词首字母大写，其余小写（ada lovelace → Ada Lovelace）。",
+        "<code>upper()</code>：全部大写；<code>lower()</code>：全部小写。",
+        "方法调用要加点：<code>name.title()</code>；它们<b>返回新字符串</b>，不改原变量。"
+       ],
+       "code": "name = \"ada lovelace\"\nprint(name.title())   # Ada Lovelace\nprint(name.upper())   # ADA LOVELACE\nprint(name.lower())   # ada lovelace"
+      },
+      {
+       "h": "3. f 字符串：把变量塞进句子",
+       "p": [
+        "在引号前加 <b>f</b>，花括号里写变量名或表达式：<code>print(f\"Hello, {full_name}!\")</code>。",
+        "花括号里可以调用方法：<code>f\"{name.title()}\"</code>。"
+       ]
+      },
+      {
+       "h": "4. 换行与制表",
+       "list": [
+        "<code>\\n</code> 换行，<code>\\t</code> 制表符（一段空白缩进）。",
+        "它们写在字符串里，打印时才变成真正的换行/缩进。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "用三种方法打印同一个名字。",
+       "code": "name = \"ada lovelace\"\nprint(name.title())\nprint(name.upper())\nprint(name.lower())",
+       "a": "<b>输出：</b>Ada Lovelace / ADA LOVELACE / ada lovelace。<br>注意原变量 name 一直是小写——方法返回新值，不修改原字符串。",
+       "steps": [
+        [
+         "title",
+         "每个单词首字母大写，其余小写：Ada Lovelace。"
+        ],
+        [
+         "upper / lower",
+         "分别全大写、全小写。"
+        ],
+        [
+         "原值不变",
+         "三个方法都返回新字符串，name 仍是 ada lovelace。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "用 f 字符串拼出问候语。",
+       "code": "first_name = \"ada\"\nlast_name = \"lovelace\"\nfull_name = f\"{first_name} {last_name}\"\nprint(f\"Hello, {full_name.title()}!\")",
+       "a": "<b>输出：</b>Hello, Ada Lovelace!<br>先拼出全名，再在另一个 f 字符串里调用 title()——花括号里可以放表达式，这是 f 字符串最强的地方。",
+       "steps": [
+        [
+         "拼全名",
+         "full_name = f\"{first_name} {last_name}\"。"
+        ],
+        [
+         "花括号里调方法",
+         "f\"Hello, {full_name.title()}!\" 先 title 再插入。"
+        ],
+        [
+         "输出",
+         "Hello, Ada Lovelace!，省掉中间变量。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "Python 里“字符串”指的是？",
+       "opts": [
+        "一系列字符",
+        "一串数字",
+        "一个变量名",
+        "一段注释"
+       ],
+       "a": 0,
+       "ex": "教材定义：字符串（string）就是一系列字符，用引号引起。"
+      },
+      {
+       "t": "judge",
+       "stem": "Python 的字符串只能用双引号，单引号会报错。",
+       "a": false,
+       "ex": "单引号、双引号都合法，只要前后配对。两者交替使用还能方便地在字符串里放引号。"
+      },
+      {
+       "t": "single",
+       "stem": "调用方法时，变量名和方法名之间用什么符号？",
+       "opts": [
+        "逗号 ,",
+        "句点 .",
+        "加号 +",
+        "冒号 :"
+       ],
+       "a": 1,
+       "ex": "name.title() 里的句点让 Python 对 name 执行 title() 指定的操作。"
+      },
+      {
+       "t": "single",
+       "stem": "f 字符串里的 f 表示什么？",
+       "opts": [
+        "float（浮点数）",
+        "format（设置格式）",
+        "function（函数）",
+        "file（文件）"
+       ],
+       "a": 1,
+       "ex": "教材：f 是 format 的简写，因为 Python 通过把花括号里的变量替换成值来设置字符串格式。"
+      },
+      {
+       "t": "single",
+       "stem": "下面哪个是正确的 f 字符串写法？",
+       "opts": [
+        "f\"Hello, {name}!\"",
+        "\"f Hello, {name}!\"",
+        "f\"Hello, name!\"",
+        "\"Hello, {name}!\"f"
+       ],
+       "a": 0,
+       "ex": "f 要紧贴在左引号前面，变量放在花括号里。"
+      },
+      {
+       "t": "single",
+       "stem": "name = \"ada lovelace\"，name.title() 的结果是？",
+       "opts": [
+        "ada lovelace",
+        "ADA LOVELACE",
+        "Ada Lovelace",
+        "Ada lovelace"
+       ],
+       "a": 2,
+       "ex": "title() 把每个单词首字母大写、其余字母小写，两个单词都处理。"
+      },
+      {
+       "t": "single",
+       "stem": "想把用户输入的名字统一转成小写再存储，用哪个方法？",
+       "opts": [
+        "title()",
+        "upper()",
+        "lower()",
+        "strip()"
+       ],
+       "a": 2,
+       "ex": "教材：用户通常不会按你期望的大小写输入，所以先 lower() 存起来，显示时再转成合适的形式。"
+      },
+      {
+       "t": "single",
+       "stem": "print(\"Languages:\\nPython\\nC\") 会输出几行？",
+       "opts": [
+        "1 行",
+        "2 行",
+        "3 行",
+        "4 行"
+       ],
+       "a": 2,
+       "ex": "两个 \\n 把字符串分成三段：Languages、Python、C，共 3 行。"
+      },
+      {
+       "t": "single",
+       "stem": "\\t 在字符串里表示？",
+       "opts": [
+        "换行符",
+        "制表符",
+        "退格",
+        "回车"
+       ],
+       "a": 1,
+       "ex": "\\t = tab 制表符，\\n = newline 换行符。"
+      },
+      {
+       "t": "single",
+       "stem": "关于方法，下列说法正确的是？",
+       "opts": [
+        "调用方法会直接修改原变量",
+        "方法返回一个新字符串，原变量不变",
+        "方法必须传参数",
+        "方法只能用大写字母"
+       ],
+       "a": 1,
+       "ex": "字符串是不可变类型，title()/upper() 等只是返回新字符串；想保留结果必须重新赋值。"
+      },
+      {
+       "t": "judge",
+       "stem": "字符串 \"python\" 和 \"python \"（末尾有空格）是两个不同的字符串。",
+       "a": true,
+       "ex": "空格是字符串内容的一部分，比较时会被判定为不同——这正是登录校验容易踩的坑。"
+      },
+      {
+       "t": "judge",
+       "stem": "变量名 name 和字符串 \"name\" 是一回事。",
+       "a": false,
+       "ex": "name 是变量名，\"name\" 是一个由 4 个字符组成的字符串，完全不同的东西。"
+      },
+      {
+       "t": "judge",
+       "stem": "f\"{x}\" 里的花括号可以写表达式，例如 {x.title()}。",
+       "a": true,
+       "ex": "教材示例就是 f\"Hello, {full_name.title()}!\"，花括号里可以调用方法。"
+      },
+      {
+       "t": "fill",
+       "q": "\"ada lovelace\".title() 的结果是：{}",
+       "a": [
+        "Ada Lovelace"
+       ],
+       "ex": "首字母大写、其余小写。"
+      },
+      {
+       "t": "fill",
+       "q": "\"Ada Lovelace\".upper() 的结果是：{}",
+       "a": [
+        "ADA LOVELACE"
+       ],
+       "ex": "upper 全大写。"
+      },
+      {
+       "t": "fill",
+       "q": "\"ADA LOVELACE\".lower() 的结果是：{}",
+       "a": [
+        "ada lovelace"
+       ],
+       "ex": "lower 全小写。"
+      },
+      {
+       "t": "fill",
+       "q": "要拼出 Hello, Ada Lovelace! 且姓名已存在变量 full_name，代码是 print(f\"Hello, {}!\")",
+       "a": [
+        "{full_name.title()}|{full_name}"
+       ],
+       "ex": "花括号里放变量，还可以接 .title() 调整大小写。"
+      },
+      {
+       "t": "fill",
+       "q": "字符串里的换行符写作 {}，制表符写作 \\t。",
+       "a": [
+        "\\n|\\\\n"
+       ],
+       "ex": "\\n = newline 换行；\\t = tab 制表符。注意是反斜杠加字母。"
+      },
+      {
+       "t": "fill",
+       "q": "把变量值插入字符串的写法叫 {} 字符串。",
+       "a": [
+        "f"
+       ],
+       "ex": "f 字符串（f-string），Python 3.6 之后的主流写法。"
+      }
+     ],
+     "pages": [
+      93
+     ]
+    },
+    {
+     "id": "ch02-2_3",
+     "idx": 4,
+     "no": "2.3",
+     "title": "字符串（二）：删空白、删前后缀、引号陷阱",
+     "sub": "教材 2.3 · strip 家族、removeprefix/removesuffix、撇号写错",
+     "points": [
+      {
+       "h": "1. 三个删空白的方法",
+       "list": [
+        "<code>rstrip()</code> 删右端空白，<code>lstrip()</code> 删左端，<code>strip()</code> 两端都删。",
+        "它们只删<b>两端</b>，中间的空白不动。",
+        "返回新字符串，<b>原变量不变</b>；想永久去掉必须重新赋值：<code>name = name.strip()</code>。"
+       ],
+       "code": "favorite = \" python \"\nprint(favorite.rstrip())   # \" python\"\nprint(favorite.lstrip())   # \"python \"\nprint(favorite.strip())    # \"python\"\nfavorite = favorite.strip()  # 永久去掉"
+      },
+      {
+       "h": "2. 删前缀、删后缀",
+       "p": [
+        "<code>\"https://nostarch.com\".removeprefix(\"https://\")</code> → <code>nostarch.com</code>。",
+        "<code>\"python_notes.txt\".removesuffix(\".txt\")</code> → <code>python_notes</code>。",
+        "这两个方法也是返回新值，改原变量要重新赋值。"
+       ]
+      },
+      {
+       "h": "3. 引号里的撇号：SyntaxError 高发区",
+       "p": [
+        "<code>message = 'One of Python's strengths...'</code> 会报 <code>SyntaxError: unterminated string</code>——中间的撇号把字符串提前结束了。",
+        "正确写法：外层换双引号 <code>\"One of Python's strengths...\"</code>，或用转义 <code>\\'</code>。"
+       ]
+      },
+      {
+       "h": "4. 现实里的用途",
+       "p": [
+        "用户输入的用户名、邮箱常带看不见的空格，登录失败八成是它。存库前先 <code>strip()</code>，是所有表单处理的标准动作。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "把 \"  HanBer  \" 彻底清干净。",
+       "code": "name = \"  HanBer  \"\nprint(name.strip())        # HanBer\nname = name.strip()\nprint(name)                # HanBer（变量本身也干净了）",
+       "a": "<b>关键区别：</b>第一句只是打印干净结果，变量还是脏的；第二句才把干净值存回变量。忘了重新赋值是最高频的坑。",
+       "steps": [
+        [
+         "思路",
+         "先按题意拆成几个小动作，再逐行翻译成 Python。"
+        ],
+        [
+         "验证",
+         "运行后对照输出，不一致就先看 traceback 最后一行。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "这句为什么报错，怎么写对？",
+       "code": "message = 'One of Python's strengths is its diverse community.'",
+       "a": "<b>报 SyntaxError: unterminated string literal。</b>第一个 ' 开始字符串，Python's 里的那个 ' 被当成结束符，后面的内容全乱。改成双引号包住整句，或把撇号写成 \\'。",
+       "steps": [
+        [
+         "错误",
+         "SyntaxError: unterminated string literal。"
+        ],
+        [
+         "原因",
+         "Python's 里的撇号被当成字符串结束符。"
+        ],
+        [
+         "修复",
+         "外层换双引号，或把撇号写成 \\'。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "要删除字符串右端的空白，用哪个方法？",
+       "opts": [
+        "lstrip()",
+        "rstrip()",
+        "strip()",
+        "removeprefix()"
+       ],
+       "a": 1,
+       "ex": "r = right，rstrip 删右端；lstrip 删左端；strip 两端都删。"
+      },
+      {
+       "t": "single",
+       "stem": "字符串两端都有空白，想一次全删掉，用？",
+       "opts": [
+        "strip()",
+        "rstrip()",
+        "lstrip()",
+        "title()"
+       ],
+       "a": 0,
+       "ex": "strip() 同时删除两端空白，是最常用的一种。"
+      },
+      {
+       "t": "single",
+       "stem": "rstrip() 之后，原变量 favorite_language 的值会怎样？",
+       "opts": [
+        "永久去掉右端空格",
+        "保持不变，只是返回了新字符串",
+        "变成空字符串",
+        "报错"
+       ],
+       "a": 1,
+       "ex": "教材专门强调：这种删除只是暂时的，再次询问变量，字符串还是原样。"
+      },
+      {
+       "t": "single",
+       "stem": "要永久删除变量里的空白，正确做法是？",
+       "opts": [
+        "直接调用 lang.strip() 就行",
+        "lang = lang.strip()",
+        "strip(lang)",
+        "lang.strip() = lang"
+       ],
+       "a": 1,
+       "ex": "必须把方法的返回值重新赋给变量，才能覆盖旧值。"
+      },
+      {
+       "t": "single",
+       "stem": "\"https://nostarch.com\".removeprefix(\"https://\") 的结果是？",
+       "opts": [
+        "nostarch.com",
+        "https://nostarch",
+        "https:/nostarch.com",
+        "报错"
+       ],
+       "a": 0,
+       "ex": "removeprefix 删掉开头匹配的那一段，剩下域名。"
+      },
+      {
+       "t": "single",
+       "stem": "要删掉文件名末尾的 .txt，用哪个方法？",
+       "opts": [
+        "removeprefix()",
+        "removesuffix()",
+        "rstrip()",
+        "strip()"
+       ],
+       "a": 1,
+       "ex": "后缀用 removesuffix；参数要把 \".txt\" 整个写进去。"
+      },
+      {
+       "t": "single",
+       "stem": "message = 'One of Python's strengths is its diverse community.' 会报什么错？",
+       "opts": [
+        "NameError",
+        "SyntaxError: unterminated string literal",
+        "IndentationError",
+        "TypeError"
+       ],
+       "a": 1,
+       "ex": "撇号被当成字符串的结束引号，后面的内容变成了非法代码 → 字符串未结束的语法错误。"
+      },
+      {
+       "t": "single",
+       "stem": "上面那行的正确写法是？",
+       "opts": [
+        "外层改成双引号",
+        "把撇号删掉",
+        "在撇号前加 #",
+        "把字符串拆成两行"
+       ],
+       "a": 0,
+       "ex": "外层用双引号，里面的撇号就是普通字符：\"One of Python's strengths...\"。"
+      },
+      {
+       "t": "single",
+       "stem": "实际程序里，strip 最常用于什么场景？",
+       "opts": [
+        "加密密码",
+        "存储用户输入前清理多余空白",
+        "把数字转成字符串",
+        "生成随机字符串"
+       ],
+       "a": 1,
+       "ex": "教材：这些函数最常用于在存储用户输入前对其进行清理。"
+      },
+      {
+       "t": "single",
+       "stem": "两个看起来一样的用户名登录失败，最可能的原因是？",
+       "opts": [
+        "密码太长",
+        "其中一个带看不见的空格",
+        "Python 版本不对",
+        "变量名拼错"
+       ],
+       "a": 1,
+       "ex": "\"python\" 和 \"python \" 比较不相等，多余空格会导致登录校验失败。"
+      },
+      {
+       "t": "judge",
+       "stem": "lstrip() 只删除左端空白。",
+       "a": true,
+       "ex": "l = left，rstrip 删右，strip 两端。"
+      },
+      {
+       "t": "judge",
+       "stem": "removeprefix() 会直接改掉原字符串。",
+       "a": false,
+       "ex": "和 strip 一样，它返回新字符串，要保留结果必须重新赋值。"
+      },
+      {
+       "t": "fill",
+       "q": "删除字符串左端空白的方法是 {}()。",
+       "a": [
+        "lstrip"
+       ],
+       "ex": "左 = left → lstrip。"
+      },
+      {
+       "t": "fill",
+       "q": "\" python \".strip() 的结果是：{}",
+       "a": [
+        "python"
+       ],
+       "ex": "两端空白都去掉，只剩 python。"
+      },
+      {
+       "t": "fill",
+       "q": "filename = \"python_notes.txt\"，filename.removesuffix(\".txt\") 的结果是：{}",
+       "a": [
+        "python_notes"
+       ],
+       "ex": "只删后缀 .txt。"
+      },
+      {
+       "t": "fill",
+       "q": "删除字符串开头指定内容的方法名是 {}()。",
+       "a": [
+        "removeprefix"
+       ],
+       "ex": "remove + prefix（前缀）。"
+      },
+      {
+       "t": "fill",
+       "q": "把 lang 的空白永久去掉，代码是 lang = lang.{}()",
+       "a": [
+        "strip"
+       ],
+       "ex": "两端都要删，用 strip；只删一端就用 rstrip/lstrip。"
+      },
+      {
+       "t": "fill",
+       "q": "\"report.txt\".removeprefix(\"report\") 的结果是 {}。",
+       "a": [
+        ".txt"
+       ],
+       "ex": "removeprefix 只删开头匹配的部分，剩下的 .txt 会保留——所以它和 removesuffix 不能互换。"
+      }
+     ],
+     "pages": [
+      124
+     ]
+    },
+    {
+     "id": "ch02-2_4",
+     "idx": 5,
+     "no": "2.4",
+     "title": "数：整数、浮点、运算顺序",
+     "sub": "教材 2.4 · 整数、浮点数、** 乘方、运算顺序、常量",
+     "points": [
+      {
+       "h": "1. 两种数",
+       "list": [
+        "<b>整数</b> int：<code>2</code>、<code>-3</code>、<code>14_000_000_000</code>。",
+        "<b>浮点数</b> float：带小数点的都算，<code>3.14</code>、<code>2.0</code>。",
+        "整数和浮点混算，结果一定是浮点：<code>1 + 2.0</code> → <code>3.0</code>。"
+       ]
+      },
+      {
+       "h": "2. 运算符",
+       "list": [
+        "<code>+ - * /</code> 加减乘除；<b><code>**</code></b> 是乘方：<code>3 ** 2</code> = 9，<code>10 ** 6</code> = 1000000。",
+        "<b>除法永远返回浮点</b>：<code>6 / 3</code> → <code>2.0</code>，不是 2。",
+        "运算顺序和数学一致：括号 &gt; 乘方 &gt; 乘除 &gt; 加减，同级从左往右。"
+       ]
+      },
+      {
+       "h": "3. 浮点数算不准是天生的",
+       "p": [
+        "<code>0.1 + 0.2</code> → <code>0.30000000000000004</code>。不是 Python 的错，是所有用二进制存小数的语言共同的问题。",
+        "需要精确金额时不要用 float（用整数分或 Decimal），这是工程常识。"
+       ]
+      },
+      {
+       "h": "4. 数字里可以加下划线",
+       "p": [
+        "<code>14_000_000_000</code> 和 <code>14000000000</code> 完全相等，下划线只是给人看的分组，Python 3.6+ 才支持。"
+       ]
+      },
+      {
+       "h": "5. 一行赋多个变量 + 常量",
+       "list": [
+        "<code>x, y, z = 0, 0, 0</code>：个数必须一一对应，多一个少一个都报 ValueError。",
+        "常量用<b>全大写</b>命名：<code>MAX_CONNECTIONS = 5000</code>；Python 不会阻止你改它，靠约定。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "0.1 + 0.2 为什么不是 0.3？",
+       "code": "print(0.1 + 0.2)   # 0.30000000000000004\nprint(round(0.1 + 0.2, 2))  # 0.3",
+       "a": "<b>二进制存不下 0.1。</b>十进制 0.1 在二进制里是无限循环小数，截断后就有误差，相加误差被放大。显示时可以用 round 或 f 字符串格式化。",
+       "steps": [
+        [
+         "现象",
+         "0.30000000000000004，不是 0.3。"
+        ],
+        [
+         "原因",
+         "0.1 在二进制里是无限循环小数，只能截断保存。"
+        ],
+        [
+         "处理",
+         "显示用 round(x, 2) 或 f\"{x:.2f}\"；金额用整数分或 Decimal。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "算出 2 + 3 * 4 ** 2。",
+       "code": "print(2 + 3 * 4 ** 2)   # 50",
+       "a": "<b>顺序：</b>4 ** 2 = 16 → 3 * 16 = 48 → 2 + 48 = 50。<br>想先算加法就加括号：<code>(2 + 3) * 4 ** 2</code>。",
+       "steps": [
+        [
+         "先乘方",
+         "4 ** 2 = 16。"
+        ],
+        [
+         "再乘",
+         "3 * 16 = 48。"
+        ],
+        [
+         "最后加",
+         "2 + 48 = 50；想先加就写括号 (2 + 3)。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "Python 里表示乘方的运算符是？",
+       "opts": [
+        "^",
+        "**",
+        "//",
+        "%%"
+       ],
+       "a": 1,
+       "ex": "两个星号 ** 才是乘方。^ 在 Python 里是按位异或，别用错。"
+      },
+      {
+       "t": "single",
+       "stem": "4 / 2 的结果是？",
+       "opts": [
+        "2",
+        "2.0",
+        "0",
+        "4"
+       ],
+       "a": 1,
+       "ex": "教材明确：将任意两个数相除，结果总是浮点数，即便能整除。"
+      },
+      {
+       "t": "single",
+       "stem": "0.2 + 0.1 的输出是？",
+       "opts": [
+        "0.3",
+        "0.30000000000000004",
+        "0.30",
+        "报错"
+       ],
+       "a": 1,
+       "ex": "这是经典的浮点数精度问题，教材原文给的输出就是 0.30000000000000004。"
+      },
+      {
+       "t": "single",
+       "stem": "2 + 3 * 4 等于多少？",
+       "opts": [
+        "20",
+        "14",
+        "24",
+        "9"
+       ],
+       "a": 1,
+       "ex": "先乘后加：3*4=12，再加 2 得 14。"
+      },
+      {
+       "t": "single",
+       "stem": "(2 + 3) * 4 等于多少？",
+       "opts": [
+        "14",
+        "20",
+        "24",
+        "9"
+       ],
+       "a": 1,
+       "ex": "括号优先：5*4=20。"
+      },
+      {
+       "t": "single",
+       "stem": "1 + 2.0 的结果是？",
+       "opts": [
+        "3",
+        "3.0",
+        "1.2",
+        "报错"
+       ],
+       "a": 1,
+       "ex": "只要有一个操作数是浮点数，结果就是浮点数。"
+      },
+      {
+       "t": "single",
+       "stem": "关于 14_000_000_000 这种写法，正确的是？",
+       "opts": [
+        "会改变数值大小",
+        "只是方便阅读，Python 忽略下划线",
+        "只能用于浮点数",
+        "会报语法错误"
+       ],
+       "a": 1,
+       "ex": "教材：Python 存储时会忽略下划线，1000 与 1_000 没什么不同。"
+      },
+      {
+       "t": "single",
+       "stem": "Python 里怎么表示“常量”？",
+       "opts": [
+        "用 const 关键字",
+        "用 final 关键字",
+        "把变量名全部大写，作为约定",
+        "Python 不支持常量，所以没法表示"
+       ],
+       "a": 2,
+       "ex": "Python 没有内置常量类型，程序员用全大写字母指出“这个值应始终不变”。"
+      },
+      {
+       "t": "single",
+       "stem": "x, y, z = 0, 0, 0 这句话的意思是？",
+       "opts": [
+        "只给 x 赋值，yz 为 0",
+        "三个变量都赋值为 0",
+        "语法错误",
+        "把 0,0,0 存成一个列表"
+       ],
+       "a": 1,
+       "ex": "按顺序一一对应赋值，三个变量都是 0。"
+      },
+      {
+       "t": "single",
+       "stem": "下列哪个是浮点数？",
+       "opts": [
+        "3",
+        "-7",
+        "3.14",
+        "0"
+       ],
+       "a": 2,
+       "ex": "带小数点的数是浮点数（float）。"
+      },
+      {
+       "t": "judge",
+       "stem": "所有编程语言都存在浮点数算不准的问题。",
+       "a": true,
+       "ex": "教材原话：所有编程语言都存在这种问题，没有什么可担心。"
+      },
+      {
+       "t": "judge",
+       "stem": "2 * 3.0 的结果是整数 6。",
+       "a": false,
+       "ex": "有一个操作数是浮点，结果就是浮点：6.0。"
+      },
+      {
+       "t": "judge",
+       "stem": "在表达式里多加空格会影响计算结果。",
+       "a": false,
+       "ex": "教材：空格不影响 Python 计算表达式的方式，只是为了让人读得清楚。"
+      },
+      {
+       "t": "judge",
+       "stem": "1_000 和 1000 在 Python 里是同一个值。",
+       "a": true,
+       "ex": "下划线只是分组符号，存储时被忽略。"
+      },
+      {
+       "t": "fill",
+       "q": "3 ** 3 的结果是：{}",
+       "a": [
+        "27"
+       ],
+       "ex": "3 的三次方 = 27。"
+      },
+      {
+       "t": "fill",
+       "q": "10 ** 6 的结果是：{}",
+       "a": [
+        "1000000"
+       ],
+       "ex": "10 的 6 次方，1 后面 6 个 0。"
+      },
+      {
+       "t": "fill",
+       "q": "3 / 2 的结果是：{}",
+       "a": [
+        "1.5"
+       ],
+       "ex": "除法结果一定是浮点数。"
+      },
+      {
+       "t": "fill",
+       "q": "6 / 3 的结果是：{}",
+       "a": [
+        "2.0"
+       ],
+       "ex": "能整除也照样是浮点，写成 2.0 而不是 2。"
+      },
+      {
+       "t": "fill",
+       "q": "3 * 0.1 的结果是：{}",
+       "a": [
+        "0.30000000000000004"
+       ],
+       "ex": "与 0.2+0.1 一样，浮点误差。"
+      },
+      {
+       "t": "fill",
+       "q": "执行 print(14_000_000_000)，输出是：{}",
+       "a": [
+        "14000000000"
+       ],
+       "ex": "下划线不会被打印出来。"
+      },
+      {
+       "t": "fill",
+       "q": "把 x、y、z 都赋成 0，一行代码是 x, y, z = {}。",
+       "a": [
+        "0, 0, 0|0,0,0"
+       ],
+       "ex": "值的个数要与变量个数相同，用逗号隔开。"
+      },
+      {
+       "t": "fill",
+       "q": "表示“最大连接数”的常量，按 Python 约定应写成 {} = 5000。",
+       "a": [
+        "MAX_CONNECTIONS"
+       ],
+       "ex": "常量名全大写，单词间用下划线。"
+      }
+     ],
+     "pages": [
+      159
+     ]
+    },
+    {
+     "id": "ch02-2_5",
+     "idx": 6,
+     "no": "2.5",
+     "title": "注释",
+     "sub": "教材 2.5 · # 后面是写给人看的",
+     "points": [
+      {
+       "h": "1. 单行注释",
+       "p": [
+        "用 <b>#</b> 开头，解释器会忽略它后面到行尾的全部内容。",
+        "可以单独占一行，也可以写在代码行尾：<code>x = 1  # 初始值</code>。"
+       ],
+       "code": "# 计算圆的面积\nradius = 3\narea = 3.14 * radius ** 2  # 半径平方再乘 π"
+      },
+      {
+       "h": "2. 注释写什么",
+       "list": [
+        "文件开头写作者、日期、程序功能。",
+        "复杂逻辑写“为什么这么写”，而不是把代码翻译一遍。",
+        "注释要跟着代码改；过时的注释比没有注释更害人。"
+       ]
+      },
+      {
+       "h": "3. 不是注释但常被当注释用",
+       "p": [
+        "三个引号包起来的多行文字，严格说是一个字符串，只是没被赋值、没被使用，效果类似注释。别在正式代码里滥用。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "给一段计算打折价格的代码加注释。",
+       "code": "# 计算折后价：原价 * 折扣\nprice = 199\nrate = 0.8\ndiscount_price = price * rate  # 八折\nprint(discount_price)",
+       "a": "<b>注释分两层：</b>文件/逻辑层面用整行注释，局部说明用行尾注释。注释解释意图，代码本身说明动作。",
+       "steps": [
+        [
+         "整行注释",
+         "说明这段代码做什么：计算折后价。"
+        ],
+        [
+         "行尾注释",
+         "在关键行后加 # 八折，解释局部含义。"
+        ],
+        [
+         "原则",
+         "注释解释意图，不是把代码翻译一遍。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "注释会让程序变慢吗？",
+       "a": "不会。<code>#</code> 后面的内容在解释阶段就被丢掉了，运行时根本不存在。所以“为了提速删注释”是个误解。",
+       "steps": [
+        [
+         "结论",
+         "不会。# 后面的内容在解释阶段就被丢弃。"
+        ],
+        [
+         "运行期",
+         "运行时注释根本不存在，删注释不会提速。"
+        ],
+        [
+         "用途",
+         "注释是给读者看的文档，和性能无关。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "Python 的注释用什么符号开头？",
+       "opts": [
+        "//",
+        "#",
+        "--",
+        "/*"
+       ],
+       "a": 1,
+       "ex": "# 是 Python 的注释符；// 是 C/Java 的风格，在 Python 里是整除运算符。"
+      },
+      {
+       "t": "single",
+       "stem": "注释对程序运行的影响是？",
+       "opts": [
+        "会让程序变慢",
+        "完全被解释器忽略，不影响运行",
+        "会让程序报错",
+        "只在调试时生效"
+       ],
+       "a": 1,
+       "ex": "井号后面的内容解释器直接跳过，既不执行也不占运行时间。"
+      },
+      {
+       "t": "single",
+       "stem": "编写注释的主要目的是？",
+       "opts": [
+        "让代码看起来更长",
+        "说明代码做什么、怎么做",
+        "通过老师检查",
+        "替代变量名"
+       ],
+       "a": 1,
+       "ex": "教材 2.5.2：阐述代码要做什么，以及是如何做的。"
+      },
+      {
+       "t": "judge",
+       "stem": "程序很简单，就完全不需要写注释。",
+       "a": false,
+       "ex": "教材建议从现在开始养成写注释的习惯；太简单就在开头写姓名、日期和功能。"
+      },
+      {
+       "t": "judge",
+       "stem": "为了让程序更快，应该把注释都删掉。",
+       "a": false,
+       "ex": "注释被解释器忽略，不影响运行速度。删注释只会让以后维护更痛苦。"
+      },
+      {
+       "t": "fill",
+       "q": "Python 的注释符号是：{}",
+       "a": [
+        "#|＃"
+       ],
+       "ex": "井号，全角半角都行（但代码里建议半角）。"
+      },
+      {
+       "t": "fill",
+       "q": "文件开头的一段注释，通常写作者姓名、日期和程序的{}。",
+       "a": [
+        "功能|用途"
+       ],
+       "ex": "教材练习 2.11 的建议。"
+      },
+      {
+       "t": "judge",
+       "stem": "注释只能单独占一行，写在代码后面会报错。",
+       "a": false,
+       "ex": "行尾注释是合法的：x = 1  # 初始值。解释器只忽略 # 到行尾的内容。"
+      },
+      {
+       "t": "single",
+       "stem": "下面哪一行是注释？",
+       "opts": [
+        "# 计算总和",
+        "print(\"#\")",
+        "\"#\"",
+        "x = #"
+       ],
+       "a": 0,
+       "ex": "# 只有在字符串外面、且在一行开头或代码后面，才是注释；包在引号里就是普通字符。"
+      },
+      {
+       "t": "judge",
+       "stem": "用三个引号包起来的多行文字严格说是字符串，不是注释，但常被拿来当多行说明。",
+       "a": true,
+       "ex": "Python 没有多行注释语法；三个引号的字符串没被使用，效果等同注释。"
+      }
+     ],
+     "pages": [
+      170
+     ]
+    },
+    {
+     "id": "ch02-2_6",
+     "idx": 7,
+     "no": "2.6",
+     "title": "Python 之禅",
+     "sub": "教材 2.6 · import this 的十九条，先记最常用的几条",
+     "points": [
+      {
+       "h": "1. 怎么看到它",
+       "p": [
+        "在解释器里执行 <code>import this</code>，会打印 Tim Peters 写的《Python 之禅》（PEP 20）。"
+       ],
+       "code": "<span class=\"out\">&gt;&gt;&gt;</span> import this\nThe Zen of Python, by Tim Peters\n\nBeautiful is better than ugly.\nExplicit is better than implicit.\nSimple is better than complex.\nReadability counts."
+      },
+      {
+       "h": "2. 四条最常用的",
+       "list": [
+        "<b>Beautiful is better than ugly</b>：代码要好看——对齐、留白、命名清楚。",
+        "<b>Explicit is better than implicit</b>：别玩隐式魔法，把意图写明白。",
+        "<b>Simple is better than complex</b>：能简单就别复杂。",
+        "<b>Readability counts</b>：可读性很重要，代码是给人看的。"
+       ]
+      },
+      {
+       "h": "3. 另外两条常被引用",
+       "list": [
+        "<b>Errors should never pass silently</b>：错误不该被悄悄吞掉——别写空的 try/except。",
+        "<b>Now is better than never</b>：先动手做，别等“完美方案”。"
+       ]
+      },
+      {
+       "h": "4. 它不是语法规定",
+       "p": [
+        "违反了不会报错，它是风格准则。真正强制的是 PEP 8 编码规范，之禅是它背后的精神。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "“Readability counts.” 在代码里怎么体现？",
+       "a": "<b>三件事：</b>变量名有意义（<code>student_name</code> 而不是 <code>x</code>）；运算符两边留空格；一行别塞太多逻辑。别人（包括三个月后的你）能一眼看懂，就是可读性。",
+       "steps": [
+        [
+         "思路",
+         "先按题意拆成几个小动作，再逐行翻译成 Python。"
+        ],
+        [
+         "验证",
+         "运行后对照输出，不一致就先看 traceback 最后一行。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "“Errors should never pass silently.” 反例是什么？",
+       "code": "try:\n    price = int(input())\nexcept:\n    pass          # 错误被吞掉了，后面全乱",
+       "a": "<b>空的 except 是典型反例。</b>出错时程序假装没事，问题被推到很远才爆。至少打印错误、给默认值，或者让它正常抛出。",
+       "steps": [
+        [
+         "思路",
+         "先按题意拆成几个小动作，再逐行翻译成 Python。"
+        ],
+        [
+         "验证",
+         "运行后对照输出，不一致就先看 traceback 最后一行。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "查看《Python 之禅》的命令是？",
+       "opts": [
+        "import zen",
+        "import this",
+        "print(this)",
+        "from python import zen"
+       ],
+       "a": 1,
+       "ex": "在解释器里执行 import this，会打印整篇禅。"
+      },
+      {
+       "t": "single",
+       "stem": "“Beautiful is better than ugly.” 的意思是？",
+       "opts": [
+        "漂亮的人比丑的人强",
+        "代码应写得优雅漂亮，好的方案令人心生敬意",
+        "界面要好看",
+        "丑的代码必须删除"
+       ],
+       "a": 1,
+       "ex": "教材解释：设计良好、高效而漂亮的解决方案会让程序员心生敬意。"
+      },
+      {
+       "t": "single",
+       "stem": "“Simple is better than complex.” 的意思是？",
+       "opts": [
+        "简单方案永远正确",
+        "两个方案都可行时，选简单的那个",
+        "复杂问题不用管",
+        "不要写复杂代码"
+       ],
+       "a": 1,
+       "ex": "简单方案更容易维护，也更容易被改进。"
+      },
+      {
+       "t": "single",
+       "stem": "“Readability counts.” 要求你？",
+       "opts": [
+        "代码要写得短",
+        "复杂代码必须写有益的注释，让代码易于理解",
+        "变量名尽量短",
+        "把代码打印出来读"
+       ],
+       "a": 1,
+       "ex": "可读性很重要：项目涉及复杂代码时，一定要写注释。"
+      },
+      {
+       "t": "single",
+       "stem": "“Now is better than never.” 强调的是？",
+       "opts": [
+        "今天必须写完",
+        "不要追求完美，先写出能跑的代码再改进",
+        "永远不要推迟",
+        "现在学比以后学好"
+       ],
+       "a": 1,
+       "ex": "教材：不要企图编写完美无缺的代码，先写行之有效的，再决定改进还是换方向。"
+      },
+      {
+       "t": "judge",
+       "stem": "《Python 之禅》是 Tim Peters 写的。",
+       "a": true,
+       "ex": "教材原文：Python 社区的理念都包含在 Tim Peters 撰写的“Python 之禅”中。"
+      },
+      {
+       "t": "fill",
+       "q": "在解释器里执行 {} 可以查看 Python 之禅。",
+       "a": [
+        "import this"
+       ],
+       "ex": "两条单词，中间一个空格。"
+      },
+      {
+       "t": "single",
+       "stem": "“Errors should never pass silently.” 的意思是？",
+       "opts": [
+        "错误不该被悄悄忽略",
+        "不要写异常处理",
+        "一出错就立刻退出",
+        "错误越少越好"
+       ],
+       "a": 0,
+       "ex": "别用空的 except 把异常吞掉。要处理就明确处理，要抛出就让它抛。"
+      },
+      {
+       "t": "fill",
+       "q": "《Python 之禅》由 {} 写进 PEP 20。",
+       "a": [
+        "Tim Peters|蒂姆·彼得斯|Tim Peters（蒂姆·彼得斯）"
+       ],
+       "ex": "Tim Peters 是 CPython 的核心开发者之一，这十九条是他的风格总结。"
+      },
+      {
+       "t": "judge",
+       "stem": "《Python 之禅》是语法规则，违反了就会报错。",
+       "a": false,
+       "ex": "它是编码风格准则，违反不报错。真正的强制规范是 PEP 8，之禅是 PEP 8 的思想来源。"
+      }
+     ],
+     "pages": [
+      172
+     ]
+    },
+    {
+     "id": "ch02-2_7",
+     "idx": 8,
+     "no": "2.7",
+     "title": "本章练习（练习 2-1 ~ 2-12）",
+     "sub": "教材 2.7 · 十二道课后练习，边写边对照",
+     "points": [
+      {
+       "h": "练习清单",
+       "list": [
+        "2-1 简单消息、2-2 多条简单消息：变量赋值与重新赋值。",
+        "2-3 个性化消息、2-4 调整大小写：f 字符串 + title/upper/lower。",
+        "2-5 / 2-6 名言：两个变量拼一句话，注意引号。",
+        "2-7 删除空白：lstrip / rstrip / strip 三种结果。",
+        "2-8 数字 8、2-9 最喜欢的数：四种运算凑 8 + f 字符串。",
+        "2-10 添加注释、2-11 禅意：注释规范与 import this。"
+       ]
+      },
+      {
+       "h": "写练习的规矩",
+       "p": [
+        "每道题都真跑一遍；输出和书上的示例不一致时，先自己找原因，再看参考写法。",
+        "代码里的引号统一用英文半角；中文标点会让整份文件报 SyntaxError。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "练习 2-3 的参考写法。",
+       "code": "name = \"Eric\"\nprint(f\"Hello {name}, would you like to learn some Python today?\")",
+       "a": "<b>要点：</b>名字存变量，句子用 f 字符串；逗号、问号都是英文半角。输出：Hello Eric, would you like to learn some Python today?",
+       "steps": [
+        [
+         "存名字",
+         "name = \"Eric\"，名字放变量。"
+        ],
+        [
+         "拼句子",
+         "print(f\"Hello {name}, would you like ...\")。"
+        ],
+        [
+         "注意标点",
+         "逗号问号都是英文半角，别用中文标点。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "练习 2-8：用四种运算都得到 8。",
+       "code": "print(5 + 3)\nprint(10 - 2)\nprint(2 * 4)\nprint(16 / 2)",
+       "a": "<b>四行输出：</b>8 / 8 / 8 / 8.0。<br>除法永远给浮点，所以最后一个是 8.0 而不是 8——这是 2.4 的知识点在练习里的复现。",
+       "steps": [
+        [
+         "四种运算",
+         "+、-、*、/ 各凑一次 8。"
+        ],
+        [
+         "输出差异",
+         "16 / 2 得到 8.0，因为除法永远返回浮点。"
+        ],
+        [
+         "复习点",
+         "这正是 2.4 的规则在练习里的复现。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "code",
+       "q": "练习 2.3 个性化消息：用变量表示一个人的名字，打印 Hello Eric, would you like to learn some Python today?（名字用 title 处理）。",
+       "ref": "name = \"eric\"\nmessage = f\"Hello {name.title()}, would you like to learn some Python today?\"\nprint(message)",
+       "note": "注意逗号、问号的位置；f 要紧贴引号。"
+      },
+      {
+       "t": "code",
+       "q": "练习 2.4 调整名字的大小写：用变量表示一个人名，分别以全小写、全大写、首字母大写三种方式打印。",
+       "ref": "name = \"Ada Lovelace\"\nprint(name.lower())\nprint(name.upper())\nprint(name.title())",
+       "note": "三个方法各打印一次，注意输出顺序：小写、大写、首字母大写。"
+      },
+      {
+       "t": "code",
+       "q": "练习 2.5 / 2.6 名言：用变量 famous_person 存人名，message 存整句名言，再打印（名言要带引号）。",
+       "ref": "famous_person = \"Albert Einstein\"\nmessage = f'{famous_person} once said, \"A person who never made a mistake never tried anything new.\"'\nprint(message)",
+       "note": "外层用单引号，人名用 f 字符串插进去，名言本身的双引号就能原样保留。"
+      },
+      {
+       "t": "code",
+       "q": "练习 2.7 删除空白人名：人名前后带空白，分别用 lstrip()、rstrip()、strip() 处理并打印三种结果。",
+       "ref": "name = \"\\tAda Lovelace  \"\nprint(name.lstrip())\nprint(name.rstrip())\nprint(name.strip())",
+       "note": "\\t 也是空白，lstrip 会把它一起删掉；对比三次输出就能看出区别。"
+      },
+      {
+       "t": "code",
+       "q": "练习 2.9 数字 8：写 4 条 print，分别用 +、-、*、/ 得到 8。",
+       "ref": "print(5 + 3)\nprint(10 - 2)\nprint(2 * 4)\nprint(16 / 2)",
+       "note": "输出 4 行：8、8、8、8.0。最后一行是浮点，属于正常现象。"
+      },
+      {
+       "t": "code",
+       "q": "练习 2.10 最喜欢的数：用变量存你最喜欢的数，用 f 字符串拼一句话打印出来。",
+       "ref": "favorite_number = 7\nmessage = f\"我最喜欢的数字是 {favorite_number}！\"\nprint(message)",
+       "note": "先存变量，再拼消息，最后打印——教材示范的三步结构。"
+      },
+      {
+       "t": "code",
+       "q": "练习 2-10 添加注释：选一个你写过的程序，在开头加一段注释（作者、日期、功能），再给关键行加行尾注释。",
+       "ref": "# 作者：HanBer\n# 日期：2026-12-02\n# 功能：打印问候语\n\nname = \"Eric\"  # 收件人\nprint(f\"Hello {name}!\")  # 问候",
+       "note": "检查点：开头注释三行齐全；至少一行行尾注释；注释描述的是意图不是废话。"
+      },
+      {
+       "t": "code",
+       "q": "练习 2-11 Python 之禅：在解释器里执行 import this，挑一条你最有感觉的写下来，并用自己的话解释。",
+       "ref": "# >>> import this\n# 例：Simple is better than complex.\n# 我的理解：能用三行写清楚的，就不要写成三十行。",
+       "note": "这题不要求代码，要求你能说清一条原则在写代码时具体意味着什么。"
+      },
+      {
+       "t": "single",
+       "stem": "练习 2-1 简单消息要求你做什么？",
+       "opts": [
+        "把一条消息赋给变量 message 并打印",
+        "打印 Hello World",
+        "计算 1 + 1",
+        "安装 Python"
+       ],
+       "a": 0,
+       "ex": "先赋值、再 print；重点是理解 print(message) 打印的是值。"
+      },
+      {
+       "t": "fill",
+       "q": "练习 2-2 多条简单消息：message 先赋 A 并打印，再赋 B 再打印，屏幕上一共 {} 行。",
+       "a": [
+        "两|2"
+       ],
+       "ex": "赋值两次、打印两次，旧值被覆盖，所以只留下 A、B 两行。"
+      },
+      {
+       "t": "fill",
+       "q": "练习 2-8 用四种运算凑 8，第一条可以写成 print(5 {} 3)。",
+       "a": [
+        "+"
+       ],
+       "ex": "5 + 3 = 8；另外三条分别用 -、*、/ 各凑一次。"
+      },
+      {
+       "t": "fill",
+       "q": "练习 2-4 三个方法：title() 首字母大写、upper() 全大写、{}() 全小写。",
+       "a": [
+        "lower"
+       ],
+       "ex": "lower 是 lower()，不是 lowerCase()；方法名全小写。"
+      },
+      {
+       "t": "fill",
+       "q": "练习 2-7 删空白：左端 lstrip()、右端 rstrip()、两端 {}()。",
+       "a": [
+        "strip"
+       ],
+       "ex": "三个方法都是返回新字符串，想永久生效必须重新赋值。"
+      },
+      {
+       "t": "single",
+       "stem": "练习 2-8 的四条 print 里，哪一条会输出 8.0 而不是 8？",
+       "opts": [
+        "print(16 / 2)",
+        "print(10 - 2)",
+        "print(2 * 4)",
+        "print(5 + 3)"
+       ],
+       "a": 0,
+       "ex": "除法永远返回浮点，所以 16 / 2 = 8.0；想得整数用 16 // 2。"
+      },
+      {
+       "t": "judge",
+       "stem": "练习 2-11 的 import this 打印的是语法规则，违反就会报错。",
+       "a": false,
+       "ex": "它打印的是风格准则（PEP 20），违反不报错；强制规范是 PEP 8。"
+      }
+     ],
+     "pages": [
+      264
+     ]
+    }
+   ]
+  }
+ ]
+};
+
+/* ================= 状态 ================= */
+const KEY = "tnv.pcc.ch02";
+let S = load();
+
+function load(){
+  try{
+    const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return Object.assign({v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}, o);
+  }catch(e){ return {v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function toast(m){
+  const el=$("#toast"); el.textContent=m; el.classList.add("on");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"),1800);
+}
+let saveT=null;
+function saveDebounced(){ clearTimeout(saveT); saveT=setTimeout(save,400); }
+
+function findLesson(id){
+  for(const u of COURSE.units) for(const l of u.lessons) if(l.id===id) return {u,l};
+  return null;
+}
+const allLessons = () => COURSE.units.flatMap(u=>u.lessons.map(l=>({u,l})));
+const itemKey = (lid,qi)=>lid+"|"+qi;
+
+function normalize(s){
+  return String(s||"").trim().toLowerCase()
+    .replace(/\s+/g,"")
+    .replace(/[，,。．、；;：:！!？?"'“”‘’（）()《》【】]/g,"")
+    .replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+}
+function fillOK(v,ans){ return normalize(v)===normalize(ans) || normalize(v)===normalize(String(ans).replace(/[-]/g,"-")); }
+
+/* ================= 侧栏 ================= */
+function renderSide(){
+  const side=$("#side");
+  side.innerHTML = COURSE.units.map(u=>{
+    const btns = u.lessons.map((l,i)=>{
+      const g=S.graded[l.id];
+      const dot = g ? ((g.right/(g.total||1))>=0.8?"g":"y") : "";
+      return `<button class="nav-btn ${S.lesson===l.id?"on":""}" data-lid="${l.id}">
+        <span class="idx">${esc(l.no||l.idx||i+1)}</span><span>${esc(l.title)}</span><span class="dot ${dot}"></span>
+      </button>`;
+    }).join("");
+    return `<div class="nav-group"><div class="side-lbl">${esc(u.name)}</div>${btns}</div>`;
+  }).join("");
+  $$(".nav-btn",side).forEach(b=>b.onclick=()=>{
+    S.lesson=b.dataset.lid; S.view="lesson"; save(); $("#side").classList.remove("open"); renderAll();
+  });
+}
+
+function renderProgress(){
+  const total = allLessons().length;
+  const done = allLessons().filter(x=>S.graded[x.l.id]).length;
+  $("#prog").textContent = `${done}/${total} 课时已练`;
+}
+
+/* ================= 题目渲染 ================= */
+function renderItem(l, it, qi){
+  const tag = it.t==="single"?"单选":it.t==="judge"?"判断":it.t==="fill"?"填空":"编程";
+  let body="";
+  if(it.t==="single"){
+    const two = it.opts.length===4 && it.opts.every(o=>String(o).length<=18);
+    body = `<div class="opts ${two?"two":""}">` + it.opts.map((o,i)=>
+      `<button class="opt" data-qi="${qi}" data-oi="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`
+    ).join("") + `</div>`;
+  }else if(it.t==="judge"){
+    body = `<div class="opts">
+      <button class="opt" data-qi="${qi}" data-oi="1"><span class="k">√</span><span>正确</span></button>
+      <button class="opt" data-qi="${qi}" data-oi="0"><span class="k">×</span><span>错误</span></button>
+    </div>`;
+  }else if(it.t==="fill"){
+    const parts = it.q.split(/(\{\})/g);
+    let bi=0;
+    body = `<span class="stem">` + parts.map(p=>{
+      if(p==="{}"){
+        const a = String(it.a[bi]||"").split("|")[0];
+        const w = Math.max(3.4, Math.min(16, a.length*1.0+1));
+        const html = `<input class="blank" data-qi="${qi}" data-bi="${bi}" data-base="${w.toFixed(1)}" style="width:${w.toFixed(1)}em" spellcheck="false" autocomplete="off">`;
+        bi++; return html;
+      }
+      return esc(p).replace(/\n/g,"<br>");
+    }).join("") + `</span>`;
+  }else{
+    body = `<div class="task">
+      <div class="ask">${esc(it.q)}</div>
+      <div style="margin-top:6px"><button class="mini" data-ref="${qi}">看参考写法</button></div>
+      <div class="ref" id="ref-${qi}"><pre>${esc(it.ref)}</pre><p style="font-size:12.5px;color:var(--ink3)">${esc(it.note||"")}</p></div>
+      <div class="selfcheck" data-qi="${qi}">
+        <button data-self="1" class="${S.selfdone[itemKey(l.id,qi)]===1?"on":""}">我写出来了</button>
+        <button data-self="0" class="${S.selfdone[itemKey(l.id,qi)]===0?"on":""}">还没写出来</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="q" data-qi="${qi}" data-lid="${l.id}">
+    <span class="no">${qi+1}</span>
+    <span class="tag">${tag}</span>${(it.t==="fill"||it.t==="code")?"":`<span class="stem">${esc(it.stem).replace(/\n/g,"<br>")}</span>`}
+    ${body}
+    ${it.ex?`<div class="expl" data-ex="${qi}"><b>解析：</b>${esc(it.ex)}</div>`:""}
+  </div>`;
+}
+
+/* ================= 课时页 ================= */
+function renderLesson(){
+  const main=$("#main");
+  let lid=S.lesson;
+  if(!lid || !findLesson(lid)) lid = allLessons()[0].l.id;
+  S.lesson=lid;
+  const {u,l}=findLesson(lid);
+  const total = l.items.filter(x=>x.t!=="code").length;
+
+  const pointsHTML = (l.points||[]).map(p=>{
+    let inner = "";
+    if(p.p) inner += p.p.map(t=>`<p class="note">${t}</p>`).join("");
+    if(p.list) inner += `<ul>` + p.list.map(t=>`<li>${t}</li>`).join("") + `</ul>`;
+    if(p.code) inner += `<pre>${esc(p.code)}</pre>`;
+    return `<h3>${esc(p.h)}</h3>${inner}`;
+  }).join("");
+
+  const exHTML = (l.examples||[]).map((e,i)=>`
+    <div class="ex">
+      <div class="ex-h">例题 ${i+1}</div>
+      <div class="ex-q">${esc(e.q)}</div>
+      ${e.code?`<div class="step-lbl">代码</div><pre>${esc(e.code)}</pre>`:""}
+      ${(e.steps&&e.steps.length)?`<div class="step-lbl">逐步讲解</div><ol class="steps">`+e.steps.map(s=>`<li><b>${esc(s[0])}</b>：${esc(s[1])}</li>`).join("")+`</ol>`:""}
+      ${e.out?`<div class="step-lbl">运行输出</div><pre class="outpre">${esc(e.out)}</pre>`:""}
+      <div class="ex-a"><b>解 / 易错：</b>${e.a}</div>
+    </div>`).join("");
+
+  main.innerHTML = `
+  <div class="paper">
+    <div class="kicker">${esc(u.name)}</div>
+    <h1>${l.no?`<span style="color:var(--ink3);font-weight:600">${esc(l.no)}</span> `:""}${esc(l.title)}</h1>
+    <p class="sub">${esc(l.sub||"")}</p>
+
+    <h2>知识点</h2>
+    ${pointsHTML}
+
+    ${exHTML?`<h2>例题</h2>${exHTML}`:""}
+
+    ${l.pages&&l.pages.length?`<h2>教材原页</h2><div class="pages">`+l.pages.map(p=>`<a class="pg" href="pages/${String(p).padStart(3,'0')}.jpg" target="_blank" rel="noopener"><img src="pages/${String(p).padStart(3,'0')}.jpg" alt="教材原页 ${p}" loading="lazy"></a>`).join("")+`<p class="pg-note">自己拍的教材原页，可点开放大核对；正文以本站整理为准。</p></div>`:""}
+
+    <h2>小练习</h2>
+    <div class="bar">
+      <button class="btn primary" id="btnGrade">批改</button>
+      <button class="btn" id="btnShow">显示答案</button>
+      <button class="btn" id="btnClear">清空本课</button>
+      <div class="spacer"></div>
+      <span class="prog" id="cnt"></span>
+      <button class="btn ghost" id="btnPrint">打印</button>
+    </div>
+    <div class="score" id="score"></div>
+    <div class="qlist" id="qlist">${l.items.map((it,i)=>renderItem(l,it,i)).join("")}</div>
+  </div>
+  <div class="mbar">
+    <button class="btn" id="mShow">显示答案</button>
+    <button class="btn primary" id="mGrade">批改</button>
+  </div>`;
+
+  $("#cnt").textContent = `共 ${l.items.length} 题（自动批改 ${total} 题）`;
+  hydrate(l);
+  bind(l);
+}
+
+/* 还原作答、绑定交互 */
+function hydrate(l){
+  // 单选 / 判断
+  $$(".opt").forEach(btn=>{
+    const qi=+btn.dataset.qi, oi=+btn.dataset.oi;
+    const k = itemKey(l.id,qi);
+    const saved = S.ans[k];
+    if(saved!==undefined && String(saved)===String(oi)) btn.classList.add("sel");
+    btn.onclick=()=>{
+      $$(`.opt[data-qi="${qi}"]`).forEach(b=>b.classList.remove("sel","ok","bad"));
+      btn.classList.add("sel");
+      S.ans[k]=oi; saveDebounced();
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+    };
+  });
+  // 填空
+  $$(".blank").forEach(inp=>{
+    const qi=+inp.dataset.qi, bi=+inp.dataset.bi;
+    const k = itemKey(l.id,qi)+"|"+bi;
+    if(S.ans[k]!==undefined) inp.value=S.ans[k];
+    inp.addEventListener("input", ()=>{
+      S.ans[k]=inp.value; inp.classList.remove("ok","bad");
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+      saveDebounced();
+    });
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){ e.preventDefault(); const all=$$(".blank"); const i=all.indexOf(inp); if(i>=0&&i<all.length-1) all[i+1].focus(); }
+    });
+  });
+  // 编程题：参考写法 & 自评
+  $$("[data-ref]").forEach(b=>b.onclick=()=>{
+    $(`#ref-${b.dataset.ref}`).classList.toggle("show");
+  });
+  $$("[data-self]").forEach(b=>b.onclick=()=>{
+    const qi=+b.closest(".selfcheck").dataset.qi;
+    const k=itemKey(l.id,qi);
+    S.selfdone[k]=+b.dataset.self;
+    save();
+    $$(`.selfcheck[data-qi="${qi}"] button`).forEach(x=>x.classList.toggle("on", x.dataset.self===b.dataset.self));
+  });
+  // 恢复上次批改结果
+  const g=S.graded[l.id];
+  if(g && g.right!==undefined){
+    paintScore(g.right,g.total,l);
+  }
+}
+
+function paintScore(right,total,l){
+  const pct = total?Math.round(right/total*100):0;
+  const box=$("#score");
+  box.className = "score show " + (pct>=85?"good":pct>=60?"mid":"bad");
+  box.innerHTML = `<span class="big">${pct} 分</span>
+    <span class="s2">自动批改：对 ${right} / ${total} 题</span>`;
+}
+
+/* ================= 批改 ================= */
+function grade(l){
+  const auto = l.items.filter(x=>x.t!=="code");
+  if(!auto.length){ toast("这一课没有可自动批改的题"); return; }
+  let filled=0, right=0, total=0, wrongList=[], rightList=[];
+
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      total++;
+      const k=itemKey(l.id,qi);
+      const val=S.ans[k];
+      const ans = it.t==="single" ? it.a : (it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("ok","bad");
+        if(+b.dataset.oi===+val) b.classList.add("sel");
+      });
+      if(val!==undefined) filled++;
+      const ok = (val!==undefined && +val===+ans);
+      if(ok) right++;
+      $$(".opt",el).forEach(b=>{
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+        else if(+b.dataset.oi===+val && !ok) b.classList.add("bad");
+      });
+      if(!ok && val!==undefined) wrongList.push(qi);
+      if(ok) rightList.push(qi);
+    }else if(it.t==="fill"){
+      let itemOK=true, any=false;
+      $$(".blank",el).forEach(inp=>{
+        total++;
+        const bi=+inp.dataset.bi;
+        const ans=String(it.a[bi]).split("|");
+        const ok = ans.some(a=>fillOK(inp.value,a));
+        inp.classList.toggle("ok",ok);
+        inp.classList.toggle("bad",!ok);
+        if(inp.value.trim()){ filled++; any=true; }
+        if(ok) right++; else itemOK=false;
+      });
+      if(!itemOK && any) wrongList.push(qi);
+      if(itemOK && any) rightList.push(qi);
+    }
+  });
+
+  S.graded[l.id]={right,total,at:Date.now()};
+  // 错题本
+  wrongList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    const prev=S.wrong[k];
+    S.wrong[k]={lid:l.id,qi,count:(prev?prev.count:0)+1,last:Date.now(),
+      my: (l.items[qi].t==="fill" ? $$(`.blank[data-qi="${qi}"]`).map(x=>x.value.trim()).filter(Boolean).join(" / ") : "")};
+  });
+  // 做对的题目自动从错题本移出
+  rightList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    if(S.wrong[k]) delete S.wrong[k];
+  });
+  save();
+  paintScore(right,total,l);
+  updateCounts();
+  renderSide();
+  if(right===total) toast("全对，这课可以过了");
+  else if(filled===0) toast("还没作答：先做题再点批改");
+  else toast(`批改完成：错了 ${total-right} 题，点解析看原因`);
+}
+
+/* ================= 显示答案 / 清空 ================= */
+function showAnswers(l){
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      const ans = it.t==="single"?it.a:(it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("bad");
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+      });
+    }else if(it.t==="fill"){
+      $$(".blank",el).forEach(inp=>{
+        inp.classList.remove("bad");
+        const bi=+inp.dataset.bi;
+        inp.placeholder=String(it.a[bi]).split("|")[0];
+      });
+    }
+    const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.add("show");
+  });
+  toast("答案和解析已展开");
+}
+
+function clearLesson(l){
+  const pre=l.id+"|";
+  Object.keys(S.ans).forEach(k=>{ if(k.startsWith(pre)) delete S.ans[k]; });
+  Object.keys(S.selfdone).forEach(k=>{ if(k.startsWith(pre)) delete S.selfdone[k]; });
+  delete S.graded[l.id];
+  save(); renderAll(); toast("本课作答已清空");
+}
+
+/* ================= 错题本 ================= */
+function updateCounts(){
+  $("#wcount").textContent = Object.keys(S.wrong).length;
+}
+
+function renderWrong(){
+  const main=$("#main");
+  const rows=Object.entries(S.wrong).sort((a,b)=>(b[1].last||0)-(a[1].last||0));
+  if(!rows.length){
+    main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">做错的题会自动进来，保存在本机</p>
+      <div class="empty">还没有错题。<br>做完一课的练习点“批改”，错的会收进来。</div></div>`;
+    return;
+  }
+  const html=rows.map(([k,w])=>{
+    const f=findLesson(w.lid); if(!f) return "";
+    const it=f.l.items[w.qi]; if(!it) return "";
+    const stem = it.t==="fill" ? it.q.replace(/\{\}/g,"＿＿") : it.stem;
+    let answer="";
+    if(it.t==="single") answer=it.opts[it.a];
+    else if(it.t==="judge") answer=it.a?"正确":"错误";
+    else if(it.t==="fill") answer=it.a.map(a=>String(a).split("|")[0]).join(" / ");
+    else answer="看参考写法";
+    const d=new Date(w.last||Date.now());
+    return `<div class="wb">
+      <div class="meta"><span>${esc(f.u.name)} · ${esc(f.l.title)}</span><span>第 ${w.qi+1} 题</span>
+        <span class="n">错过 ${w.count} 次</span><span>${d.getMonth()+1}/${d.getDate()}</span></div>
+      <div>${esc(stem)}</div>
+      ${w.my?`<p style="font-size:13px;color:var(--bad);margin:4px 0 0">你答的：${esc(w.my)}</p>`:""}
+      <p style="font-size:13px;color:var(--ok);margin:2px 0 0">正确答案：${esc(answer)}</p>
+      <div class="acts">
+        <button class="mini" data-go="${w.lid}|${w.qi}">去做这题</button>
+        <button class="mini" data-rm="${k}">已掌握</button>
+      </div>
+    </div>`;
+  }).join("");
+  main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">共 ${rows.length} 题 · 再做对会自动移出</p>
+    <div class="bar"><button class="btn primary" id="wbFirst">从第一道开始</button><button class="btn" id="wbClear">全部清空</button></div>
+    <div style="margin-top:8px">${html}</div></div>`;
+  $$("[data-go]").forEach(b=>b.onclick=()=>{
+    const [lid,qi]=b.dataset.go.split("|");
+    S.lesson=lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${qi}"]`); if(el){ el.scrollIntoView({block:"center"}); } },60);
+  });
+  $$("[data-rm]").forEach(b=>b.onclick=()=>{ delete S.wrong[b.dataset.rm]; save(); updateCounts(); renderWrong(); toast("已移出"); });
+  $("#wbClear").onclick=()=>{ if(confirm("清空全部错题？")){ S.wrong={}; save(); updateCounts(); renderWrong(); } };
+  $("#wbFirst").onclick=()=>{
+    const first=Object.values(S.wrong)[0]; if(!first) return;
+    S.lesson=first.lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${first.qi}"]`); if(el) el.scrollIntoView({block:"center"}); },60);
+  };
+}
+
+/* ================= 导出 ================= */
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  const d=new Date();
+  a.href=URL.createObjectURL(blob);
+  a.download=`Python学习记录_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast("已导出学习记录");
+}
+
+/* ================= 事件 ================= */
+function bind(l){
+  $("#btnGrade").onclick=()=>grade(l);
+  $("#btnShow").onclick=()=>showAnswers(l);
+  $("#btnClear").onclick=()=>{ if(confirm("清空本课的作答和批改记录？")) clearLesson(l); };
+  $("#btnPrint").onclick=()=>window.print();
+  const mG=$("#mGrade"), mS=$("#mShow");
+  if(mG) mG.onclick=()=>{ grade(l); window.scrollTo({top:0,behavior:"smooth"}); };
+  if(mS) mS.onclick=()=>showAnswers(l);
+}
+
+function renderAll(){
+  renderSide(); updateCounts(); renderProgress();
+  if(S.view==="wrong") renderWrong(); else renderLesson();
+  $("#btnMenu").style.display = window.innerWidth<=900 ? "inline-flex":"none";
+}
+
+$("#btnWrong").onclick=()=>{ S.view="wrong"; save(); renderAll(); };
+$("#btnExport").onclick=exportData;
+$("#btnMenu").onclick=()=>$("#side").classList.toggle("open");
+window.addEventListener("resize",()=>{ $("#btnMenu").style.display = window.innerWidth<=900?"inline-flex":"none"; });
+window.addEventListener("beforeunload", save);
+
+(function init(){
+  S.view="lesson";
+  if(!S.lesson || !findLesson(S.lesson)) S.lesson = allLessons()[0].l.id;
+  renderAll();
+})();
+</script>
+</body>
+</html>
